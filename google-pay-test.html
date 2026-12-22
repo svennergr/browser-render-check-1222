@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mango VRG Google Pay TEST checkout</title>
   <style>
-    body { font: 16px system-ui, sans-serif; max-width: 720px; margin: 3rem auto; padding: 0 1rem; color: #17212b; }
+    body { font: 16px system-ui, sans-serif; max-width: 720px; margin: 3rem auto; padding: 0 1rem; color: #17212b; background: #fff; }
     section { border: 1px solid #ccd4dc; border-radius: 12px; padding: 1.25rem; margin: 1rem 0; }
     .money { font-weight: 700; }
     #status { white-space: pre-wrap; }
@@ -29,6 +29,7 @@
     const status = (message) => { document.getElementById('status').textContent = message; };
     const beacon = (event) => {
       const img = new Image();
+      img.style.display = 'none';
       img.src = `https://mangovrg.sventastic.net/gpay-${event}-${run}`;
       document.body.appendChild(img);
     };
