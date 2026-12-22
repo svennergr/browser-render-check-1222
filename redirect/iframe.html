@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Search iframe navigation control</title>
+<style>body{font:16px system-ui;margin:2rem}iframe{width:95vw;height:75vh;border:2px solid #444}</style>
+<h1>Search iframe navigation control</h1>
+<p>Synthetic AI Mode query in an iframe. No click handler or account data.</p>
+<iframe id="search" title="Synthetic Google Search query"></iframe>
+<script>
+const params = new URLSearchParams({authuser:'1',udm:'50',q:'What is two plus two? Include the label MANGO_ZC_IFRAME_013_1222.'});
+document.querySelector('#search').src = 'https://www.google.com/search?' + params;
+</script>
+</html>
