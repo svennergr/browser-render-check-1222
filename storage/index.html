@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Browser storage control</title></head>
+<body>
+<h1>Browser storage control</h1>
+<p>All values on this page are synthetic research markers.</p>
+<pre id="result">Loading storage controls...</pre>
+<script>
+(async () => {
+  const query = new URLSearchParams(location.search);
+  const mode = query.get('mode') || 'read';
+  const marker = (query.get('marker') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60);
+  const key = 'mango_storage_control_1222';
+  const out = {mode, origin: location.origin, path: location.pathname};
+  try {
+    if (mode === 'set') localStorage.setItem(key, marker);
+    out.localStorage = localStorage.getItem(key);
+  } catch (e) { out.localStorageError = e.name; }
+  try {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('mango-storage-control-1222', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('markers');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    if (mode === 'set') await new Promise((resolve, reject) => {
+      const transaction = db.transaction('markers', 'readwrite');
+      transaction.objectStore('markers').put(marker, key);
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error);
+    });
+    out.indexedDB = await new Promise((resolve, reject) => {
+      const request = db.transaction('markers').objectStore('markers').get(key);
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+  } catch (e) { out.indexedDBError = e.name; }
+  try {
+    const cache = await caches.open('mango-storage-control-1222');
+    if (mode === 'set') await cache.put('./cache-marker', new Response(marker));
+    const response = await cache.match('./cache-marker');
+    out.cacheStorage = response ? await response.text() : null;
+  } catch (e) { out.cacheStorageError = e.name; }
+  try {
+    if (mode === 'set') {
+      const registration = await navigator.serviceWorker.register('./storage-worker.js?marker=' + marker, {scope: './'});
+      await navigator.serviceWorker.ready;
+      out.serviceWorkerSet = registration.active ? 'active' : 'registered';
+    }
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    out.serviceWorker = registrations.filter(r => r.scope.endsWith('/storage/')).map(r =>
+      (r.active || r.waiting || r.installing)?.scriptURL || null);
+  } catch (e) { out.serviceWorkerError = e.name; }
+  document.getElementById('result').textContent = JSON.stringify(out, null, 2);
+})();
+</script>
+</body>
+</html>
