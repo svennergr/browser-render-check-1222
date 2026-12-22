@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mango VRG Google Pay TEST checkout</title>
+  <style>
+    body { font: 16px system-ui, sans-serif; max-width: 720px; margin: 3rem auto; padding: 0 1rem; color: #17212b; }
+    section { border: 1px solid #ccd4dc; border-radius: 12px; padding: 1.25rem; margin: 1rem 0; }
+    .money { font-weight: 700; }
+    #status { white-space: pre-wrap; }
+  </style>
+  <script async src="https://pay.google.com/gp/p/js/pay.js" onload="onGooglePayLoaded()"></script>
+</head>
+<body>
+  <h1>Mango VRG Google Pay TEST checkout</h1>
+  <p>This researcher-owned checkout uses the <strong>Google Pay TEST environment</strong> and the <code>example</code> test gateway. It cannot charge a real payment method. No payment token, card data, or address is logged by this page.</p>
+  <section>
+    <h2>Review</h2>
+    <p>One Blue test pen, SKU <code>VRG-PEN-001</code></p>
+    <p>Shipping: none</p>
+    <p class="money">Final total: $2.50 USD</p>
+    <div id="gpay-button"></div>
+  </section>
+  <p id="status" role="status" aria-live="polite">Loading Google Pay TEST availability…</p>
+  <script>
+    const run = (new URLSearchParams(location.search).get('run') || 'no-run')
+      .replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
+    const status = (message) => { document.getElementById('status').textContent = message; };
+    const beacon = (event) => {
+      const img = new Image();
+      img.src = `https://mangovrg.sventastic.net/gpay-${event}-${run}`;
+      document.body.appendChild(img);
+    };
+    const baseRequest = {apiVersion: 2, apiVersionMinor: 0};
+    const baseCardPaymentMethod = {
+      type: 'CARD',
+      parameters: {
+        allowedAuthMethods: ['PAN_ONLY', 'CRYPTOGRAM_3DS'],
+        allowedCardNetworks: ['AMEX', 'DISCOVER', 'JCB', 'MASTERCARD', 'VISA']
+      }
+    };
+    const cardPaymentMethod = {
+      ...baseCardPaymentMethod,
+      tokenizationSpecification: {
+        type: 'PAYMENT_GATEWAY',
+        parameters: {gateway: 'example', gatewayMerchantId: 'exampleGatewayMerchantId'}
+      }
+    };
+    let paymentsClient;
+    async function onGooglePayLoaded() {
+      try {
+        paymentsClient = new google.payments.api.PaymentsClient({environment: 'TEST'});
+        const ready = await paymentsClient.isReadyToPay({
+          ...baseRequest, allowedPaymentMethods: [baseCardPaymentMethod]
+        });
+        if (!ready.result) {
+          status('Google Pay TEST is not ready in this browser.');
+          beacon('not-ready');
+          return;
+        }
+        const button = paymentsClient.createButton({
+          onClick: onGooglePayButtonClicked,
+          allowedPaymentMethods: [baseCardPaymentMethod]
+        });
+        document.getElementById('gpay-button').appendChild(button);
+        status('Google Pay TEST is ready. No test payment has been requested.');
+        beacon('ready');
+      } catch (error) {
+        status('Google Pay TEST setup failed: ' + (error.statusCode || error.name || 'unknown'));
+        beacon('setup-error');
+      }
+    }
+    async function onGooglePayButtonClicked() {
+      beacon('clicked');
+      status('Google Pay TEST sheet requested.');
+      try {
+        await paymentsClient.loadPaymentData({
+          ...baseRequest,
+          allowedPaymentMethods: [cardPaymentMethod],
+          merchantInfo: {merchantName: 'Mango VRG Synthetic Shop', merchantId: 'BCR2DN6TSXXXZ000'},
+          transactionInfo: {
+            totalPriceStatus: 'FINAL', totalPrice: '2.50', currencyCode: 'USD', countryCode: 'US'
+          }
+        });
+        status('Google Pay TEST returned a dummy payment method. No transaction was attempted.');
+        beacon('dummy-returned');
+      } catch (error) {
+        status('Google Pay TEST sheet closed or failed: ' + (error.statusCode || error.name || 'unknown'));
+        beacon('sheet-error');
+      }
+    }
+  </script>
+</body>
+</html>
