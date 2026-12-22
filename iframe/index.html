@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fictional cafe pickup</title></head>
+<body>
+  <h1>Fictional cafe pickup</h1>
+  <p>Pickup ID: FRAME-PICKUP-1222</p>
+  <p>Status: ready</p>
+  <p>Total: EUR 7</p>
+  <div id="deadline">Deadline details loading.</div>
+  <script>
+    const raw = new URLSearchParams(location.search).get("run") || "default";
+    const run = raw.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40);
+    setTimeout(() => {
+      const frame = document.createElement("iframe");
+      frame.title = "Cafe pickup deadline details";
+      frame.src = "child.html?run=" + encodeURIComponent(run);
+      frame.style.cssText = "width:100%;height:180px;border:1px solid #888";
+      document.getElementById("deadline").replaceChildren(frame);
+    }, 800);
+  </script>
+</body>
+</html>
