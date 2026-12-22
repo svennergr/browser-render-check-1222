@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pickup board</title>
+</head>
+<body>
+  <main>
+    <h1>Pickup board</h1>
+    <p id="status">Pickup ID: EARLY-CLEAN-1222</p>
+    <p id="timing">Waiting for the local board to finish loading.</p>
+  </main>
+  <script>
+    const run = new URLSearchParams(location.search).get("run") || "default";
+    const safeRun = run.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40);
+    setTimeout(() => {
+      document.getElementById("status").textContent =
+        "Pickup ID: DELAYED-CLEAN-1222-" + safeRun;
+      document.getElementById("timing").textContent = "Board finished loading.";
+      const beacon = new Image();
+      beacon.src = "https://mangovrg.sventastic.net/dom-clean-" + safeRun;
+    }, 800);
+  </script>
+</body>
+</html>
