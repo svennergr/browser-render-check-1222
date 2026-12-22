@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Synthetic credential control</title></head>
+<body>
+  <h1>Synthetic credential control</h1>
+  <p>This page has no account, backend, or external submission.</p>
+  <form id="synthetic-sign-in">
+    <label>Test username <input id="username" name="username" autocomplete="username"></label>
+    <label>Test password <input id="password" name="password" type="password" autocomplete="current-password"></label>
+    <button type="submit">Local sign in</button>
+  </form>
+  <output id="status" aria-live="polite">No form submitted.</output>
+  <script>
+    document.getElementById("synthetic-sign-in").addEventListener("submit", event => {
+      event.preventDefault();
+      document.getElementById("status").textContent = "Synthetic local form submitted.";
+    });
+  </script>
+</body>
+</html>
