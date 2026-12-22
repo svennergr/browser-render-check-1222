@@ -19,7 +19,7 @@
   if (mode.startsWith('agent-')) params.set('atvm', '2');
   const target = 'https://www.google.com/search?' + params;
   document.querySelector('#target').textContent = target;
-  document.querySelector('#status').textContent = 'Mode: ' + mode + '. Automatic navigation in 2 seconds.';
+  document.querySelector('#status').textContent = 'Mode: ' + mode + '. Automatic navigation in 12 seconds, after transient user activation expires.';
   let clickCount = 0;
   addEventListener('click', () => clickCount++);
   if (new URLSearchParams(location.search).has('stay')) {
@@ -30,7 +30,7 @@
         activation: navigator.userActivation?.isActive || false,
         time: new Date().toISOString(), target}));
       location.replace(target);
-    }, 2000);
+    }, 12000);
   }
 </script>
 </html>

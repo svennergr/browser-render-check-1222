@@ -14,7 +14,7 @@
   } else {
     const target = 'https://www.google.com/search?' +
       new URLSearchParams({authuser:'0',udm:'50',cinpts:token});
-    document.querySelector('#status').textContent = 'Automatic synthetic added-input navigation in 2 seconds.';
+    document.querySelector('#status').textContent = 'Automatic synthetic added-input navigation in 12 seconds, after transient user activation expires.';
     let clickCount = 0;
     addEventListener('click', () => clickCount++);
     setTimeout(() => {
@@ -22,7 +22,7 @@
         activation:navigator.userActivation?.isActive || false,
         time:new Date().toISOString()}));
       location.replace(target);
-    }, 2000);
+    }, 12000);
   }
 </script>
 </html>
