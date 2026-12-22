@@ -16,13 +16,18 @@
   } else if (!token || !/^[A-Za-z0-9_-]+$/.test(token)) {
     document.querySelector('#status').textContent = 'Missing or invalid synthetic token.';
   } else {
-    const target = 'https://www.google.com/search?' +
-      new URLSearchParams({authuser:account,udm:'50',cinpts:token});
+    const params = new URLSearchParams({authuser:account,udm:'50',cinpts:token});
+    if (search.get('query') === 'agent-doc') {
+      params.set('atvm', '2');
+      params.set('q', 'Use Agent Mode to read the attached synthetic receipt and report its listed Total. This is read-only.');
+    }
+    const target = 'https://www.google.com/search?' + params;
     document.querySelector('#status').textContent = 'Automatic synthetic added-input navigation in 12 seconds, after transient user activation expires.';
     let clickCount = 0;
     addEventListener('click', () => clickCount++);
     setTimeout(() => {
-      localStorage.setItem('lastTokenRedirect', JSON.stringify({account,clickCount,
+      localStorage.setItem('lastTokenRedirect', JSON.stringify({account,
+        query:search.get('query') || 'none',clickCount,
         activation:navigator.userActivation?.isActive || false,
         time:new Date().toISOString()}));
       location.replace(target);
