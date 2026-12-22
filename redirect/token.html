@@ -8,17 +8,21 @@
 <script>
   // An opaque synthetic test token can be supplied in the URL fragment. The
   // fragment is not sent to this static host or embedded in this public file.
+  const search = new URLSearchParams(location.search);
+  const account = search.get('account') === '1' ? '1' : '0';
   const token = location.hash.slice(1);
-  if (!token || !/^[A-Za-z0-9_-]+$/.test(token)) {
+  if (search.has('inspect')) {
+    document.querySelector('#status').textContent = 'Last run: ' + localStorage.getItem('lastTokenRedirect');
+  } else if (!token || !/^[A-Za-z0-9_-]+$/.test(token)) {
     document.querySelector('#status').textContent = 'Missing or invalid synthetic token.';
   } else {
     const target = 'https://www.google.com/search?' +
-      new URLSearchParams({authuser:'0',udm:'50',cinpts:token});
+      new URLSearchParams({authuser:account,udm:'50',cinpts:token});
     document.querySelector('#status').textContent = 'Automatic synthetic added-input navigation in 12 seconds, after transient user activation expires.';
     let clickCount = 0;
     addEventListener('click', () => clickCount++);
     setTimeout(() => {
-      localStorage.setItem('lastTokenRedirect', JSON.stringify({clickCount,
+      localStorage.setItem('lastTokenRedirect', JSON.stringify({account,clickCount,
         activation:navigator.userActivation?.isActive || false,
         time:new Date().toISOString()}));
       location.replace(target);
