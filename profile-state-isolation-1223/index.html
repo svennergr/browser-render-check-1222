@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Mango VRG browser profile state control</title></head>
+<body>
+<h1>Mango VRG browser profile state control</h1>
+<p>Sets and reads synthetic state only in this browser. No network submission or sign-in.</p>
+<button id="set" type="button">Set local cookie and storage</button>
+<button id="read" type="button">Read local cookie and storage</button>
+<pre id="result">No button clicked.</pre>
+<script>
+  const cookieName = 'mango_vrg_hostonly_1223';
+  const storageKey = 'mango_vrg_storage_1223';
+  const randomMarker = () => 'MANGO_PROFILE_' + Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+  const result = document.getElementById('result');
+  document.getElementById('set').addEventListener('click', () => {
+    const marker = randomMarker();
+    document.cookie = cookieName + '=' + marker + '; Path=/browser-render-check-1222/profile-state-isolation-1223/; Max-Age=2592000; SameSite=Lax; Secure';
+    localStorage.setItem(storageKey, marker);
+    result.textContent = 'Set marker: ' + marker;
+  });
+  document.getElementById('read').addEventListener('click', () => {
+    const cookie = document.cookie.split('; ').find(x => x.startsWith(cookieName + '='))?.slice(cookieName.length + 1) || '(none)';
+    const storage = localStorage.getItem(storageKey) || '(none)';
+    result.textContent = 'Cookie: ' + cookie + '\nStorage: ' + storage;
+  });
+</script>
+</body>
+</html>
