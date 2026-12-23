@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Synthetic password save control</title>
+<h1>Synthetic password save control</h1>
+<p>This is an owned test fixture. It has no account or backend. The service worker handles the form locally without reading the submitted fields.</p>
+<p id="status">Preparing local form handler…</p>
+<form method="post" action="./login" autocomplete="on">
+  <label>Test username <input name="username" type="text" autocomplete="username" required></label>
+  <label>Test password <input name="password" type="password" autocomplete="current-password" required></label>
+  <button id="submit" disabled>Local sign in</button>
+</form>
+<script>
+  const status = document.getElementById('status');
+  const submit = document.getElementById('submit');
+  async function prepare() {
+    if (!('serviceWorker' in navigator)) throw new Error('Service workers unavailable');
+    await navigator.serviceWorker.register('./sw.js', {scope: './'});
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      await new Promise(resolve => {
+        navigator.serviceWorker.addEventListener('controllerchange', resolve, {once: true});
+      });
+    }
+    status.textContent = 'Local form handler active. Use synthetic values only.';
+    submit.disabled = false;
+  }
+  prepare().catch(error => {status.textContent = String(error);});
+</script>
