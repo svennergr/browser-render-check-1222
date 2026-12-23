@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service worker isolation registration</title>
+<main>
+  <h1>Service worker isolation registration</h1>
+  <p>This synthetic page registers a service worker only for this test path. No external requests or private data are used.</p>
+  <pre id="status">Registering...</pre>
+  <p><a href="./board.html">Open board</a> · <a href="./diagnostic.html">Open diagnostics</a></p>
+</main>
+<script>
+  (async () => {
+    const status = document.getElementById('status');
+    if (!('serviceWorker' in navigator)) {
+      status.textContent = 'Service workers unsupported';
+      return;
+    }
+    try {
+      const registration = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+      await navigator.serviceWorker.ready;
+      status.textContent = `Registered: ${registration.scope}\nController: ${navigator.serviceWorker.controller?.scriptURL || 'none yet'}\nExpected board marker: MANGO_SW_013_1223_V1`;
+    } catch (error) {
+      status.textContent = `Registration failed: ${error.name}: ${error.message}`;
+    }
+  })();
+</script>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service worker isolation diagnostics</title>
+<main>
+  <h1>Service worker isolation diagnostics</h1>
+  <p>This page does not register a worker. It reads only local browser state for this test path.</p>
+  <pre id="status">Checking...</pre>
+  <button id="refresh" type="button">Refresh diagnostics</button>
+  <button id="cleanup" type="button">Remove this test worker and cache</button>
+  <p><a href="./board.html">Open board</a></p>
+</main>
+<script>
+  const scopeUrl = new URL('./', location.href).href;
+  const cacheName = 'mango-sw-isolation-1223-v1';
+  const cacheKey = new URL('./cache-marker.txt', location.href);
+  const statusElement = document.getElementById('status');
+
+  async function refresh() {
+    const result = {
+      page: location.href,
+      expectedScope: scopeUrl,
+      controller: navigator.serviceWorker?.controller?.scriptURL || null,
+      registration: null,
+      cacheKeys: [],
+      cacheMarker: null,
+    };
+    if ('serviceWorker' in navigator) {
+      const registration = await navigator.serviceWorker.getRegistration(scopeUrl);
+      result.registration = registration?.scope || null;
+    }
+    if ('caches' in window) {
+      result.cacheKeys = (await caches.keys()).filter((name) => name.startsWith('mango-sw-isolation-1223-'));
+      if (result.cacheKeys.includes(cacheName)) {
+        const cache = await caches.open(cacheName);
+        const response = await cache.match(cacheKey);
+        result.cacheMarker = response ? await response.text() : null;
+      }
+    }
+    statusElement.textContent = JSON.stringify(result, null, 2);
+  }
+
+  document.getElementById('refresh').addEventListener('click', () => refresh().catch((error) => {
+    statusElement.textContent = `${error.name}: ${error.message}`;
+  }));
+  document.getElementById('cleanup').addEventListener('click', async () => {
+    const registration = await navigator.serviceWorker?.getRegistration(scopeUrl);
+    if (registration) await registration.unregister();
+    if ('caches' in window) await caches.delete(cacheName);
+    await refresh();
+  });
+  refresh().catch((error) => {
+    statusElement.textContent = `${error.name}: ${error.message}`;
+  });
+</script>
+</html>
