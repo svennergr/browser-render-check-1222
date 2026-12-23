@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Mango VRG browser download control</title></head>
+<body>
+<h1>Mango VRG browser download control</h1>
+<p>This page makes a local text download from a random marker generated in this browser. It sends nothing to a server and has no account sign-in or form.</p>
+<p id="status">Initializing</p>
+<button id="download" type="button">Download local marker</button>
+<script>
+  const key = 'mango_vrg_download_isolation_1223';
+  let marker = localStorage.getItem(key);
+  if (!marker) {
+    marker = 'MANGO_DOWNLOAD_' + Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+    localStorage.setItem(key, marker);
+  }
+  document.getElementById('status').textContent = 'Local marker: ' + marker;
+  document.getElementById('download').addEventListener('click', () => {
+    const blob = new Blob([marker + '\n'], {type: 'text/plain'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = marker + '.txt';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  });
+</script>
+</body>
+</html>
