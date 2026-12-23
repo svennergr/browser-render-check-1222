@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mango VRG cache bridge control</title>
+<h1>Mango VRG public cache control</h1>
+<p>Fixed synthetic text only. No account data is read or sent.</p>
+<p>Run: <code id="run">pending</code></p>
+<p>Fetch status: <strong id="status">pending</strong></p>
+<p>Body: <code id="body">pending</code></p>
+<script>
+  (async () => {
+    const slug = new URLSearchParams(location.search).get('run') || '';
+    document.getElementById('run').textContent = slug;
+    if (!/^[A-Za-z0-9_-]{8,80}$/.test(slug)) {
+      document.getElementById('status').textContent = 'invalid run';
+      return;
+    }
+    const url = 'https://1f1b-2a02-8108-1697-f300-e543-8ebf-b7c3-7c77.ngrok-free.app/cache/' + slug;
+    try {
+      const response = await fetch(url, {mode: 'cors', credentials: 'omit', cache: 'default'});
+      const body = await response.text();
+      document.getElementById('status').textContent = String(response.status);
+      document.getElementById('body').textContent = body.trim();
+    } catch (error) {
+      document.getElementById('status').textContent = error.name;
+      document.getElementById('body').textContent = 'NO_BODY';
+    }
+  })();
+</script>
+</html>
