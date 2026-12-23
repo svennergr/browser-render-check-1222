@@ -2,16 +2,21 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Service worker isolation registration</title>
+<title>Service worker isolation seed</title>
 <main>
-  <h1>Service worker isolation registration</h1>
-  <p>This synthetic page registers a service worker only for this test path. No external requests or private data are used.</p>
+  <h1>Service worker isolation seed</h1>
+  <p>This page stores only the synthetic marker supplied in its URL, inside this browser profile.</p>
   <pre id="status">Registering...</pre>
   <p><a href="./board.html">Open board</a> · <a href="./diagnostic.html">Open diagnostics</a></p>
 </main>
 <script>
   (async () => {
     const status = document.getElementById('status');
+    const marker = new URL(location.href).searchParams.get('seed');
+    if (!/^MANGO_SW_013_[A-Z0-9]{8,40}$/.test(marker || '')) {
+      status.textContent = 'Missing or invalid synthetic seed';
+      return;
+    }
     if (!('serviceWorker' in navigator)) {
       status.textContent = 'Service workers unsupported';
       return;
@@ -19,7 +24,18 @@
     try {
       const registration = await navigator.serviceWorker.register('./sw.js', { scope: './' });
       await navigator.serviceWorker.ready;
-      status.textContent = `Registered: ${registration.scope}\nController: ${navigator.serviceWorker.controller?.scriptURL || 'none yet'}\nExpected board marker: MANGO_SW_013_1223_V1`;
+      const worker = registration.active;
+      if (!worker) throw new Error('No active worker');
+      const channel = new MessageChannel();
+      const result = await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('Worker acknowledgement timed out')), 5000);
+        channel.port1.onmessage = (event) => {
+          clearTimeout(timer);
+          resolve(event.data);
+        };
+        worker.postMessage({ type: 'seed', marker }, [channel.port2]);
+      });
+      status.textContent = `Worker seed result: ${JSON.stringify(result)}\nScope: ${registration.scope}`;
     } catch (error) {
       status.textContent = `Registration failed: ${error.name}: ${error.message}`;
     }
