@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Mango VRG browser reset control</title></head>
+<body>
+<h1>Mango VRG browser reset control</h1>
+<p>Local-only browser storage marker. No account data, forms, or network requests.</p>
+<p id="status">Initializing</p>
+<button id="clear" type="button">Clear local marker</button>
+<script>
+  const key = 'mango_vrg_browser_reset_20261223_a6f4';
+  let marker = localStorage.getItem(key);
+  const existing = Boolean(marker);
+  if (!marker) {
+    marker = 'MANGO_RESET_BROWSER_' + Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+    localStorage.setItem(key, marker);
+  }
+  document.getElementById('status').textContent = (existing ? 'Existing' : 'New') + ' local marker: ' + marker;
+  document.getElementById('clear').addEventListener('click', () => {
+    localStorage.removeItem(key);
+    document.getElementById('status').textContent = 'Local marker cleared';
+  });
+</script>
+</body>
+</html>
