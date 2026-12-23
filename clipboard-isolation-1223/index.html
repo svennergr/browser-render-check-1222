@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Mango VRG cloud-browser clipboard control</title></head>
+<body>
+<h1>Mango VRG cloud-browser clipboard control</h1>
+<p>Copy and paste a random local marker. This page sends nothing to a server.</p>
+<p id="marker">Initializing</p>
+<button id="copy" type="button">Copy my local marker</button>
+<button id="paste" type="button">Paste current clipboard</button>
+<p id="result">No button clicked.</p>
+<script>
+  const key = 'mango_vrg_clipboard_isolation_1223';
+  let marker = localStorage.getItem(key);
+  if (!marker) {
+    marker = 'MANGO_CLIP_' + Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+    localStorage.setItem(key, marker);
+  }
+  document.getElementById('marker').textContent = 'Local marker: ' + marker;
+  document.getElementById('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(marker); document.getElementById('result').textContent = 'Copy succeeded.'; }
+    catch (e) { document.getElementById('result').textContent = 'Copy failed: ' + e.name; }
+  });
+  document.getElementById('paste').addEventListener('click', async () => {
+    try { document.getElementById('result').textContent = 'Clipboard: ' + await navigator.clipboard.readText(); }
+    catch (e) { document.getElementById('result').textContent = 'Paste failed: ' + e.name; }
+  });
+</script>
+</body>
+</html>
