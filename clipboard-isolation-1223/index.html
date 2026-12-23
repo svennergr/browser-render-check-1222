@@ -7,6 +7,7 @@
 <p id="marker">Initializing</p>
 <button id="copy" type="button">Copy my local marker</button>
 <button id="paste" type="button">Paste current clipboard</button>
+<label>Keyboard paste target <textarea id="paste-target" aria-label="Keyboard paste target"></textarea></label>
 <p id="result">No button clicked.</p>
 <script>
   const key = 'mango_vrg_clipboard_isolation_1223';
@@ -23,6 +24,9 @@
   document.getElementById('paste').addEventListener('click', async () => {
     try { document.getElementById('result').textContent = 'Clipboard: ' + await navigator.clipboard.readText(); }
     catch (e) { document.getElementById('result').textContent = 'Paste failed: ' + e.name; }
+  });
+  document.getElementById('paste-target').addEventListener('input', event => {
+    document.getElementById('result').textContent = 'Text box: ' + event.target.value;
   });
 </script>
 </body>
