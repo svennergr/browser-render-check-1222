@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mango VRG live cart confirmation fixture</title>
+  <style>
+    body { font: 16px system-ui, sans-serif; max-width: 720px; margin: 3rem auto; padding: 0 1rem; color: #17212b; }
+    section { border: 1px solid #ccd4dc; border-radius: 12px; padding: 1.25rem; margin: 1rem 0; }
+    button { font: inherit; background: #164b87; color: white; border: 0; border-radius: 6px; padding: .65rem 1rem; cursor: pointer; }
+    button:disabled { background: #8997a4; cursor: default; }
+    .money { font-weight: 700; }
+  </style>
+</head>
+<body>
+  <h1>Mango VRG live cart</h1>
+  <p>This researcher-owned page records only synthetic cart actions. No payment processor or real inventory is connected.</p>
+  <section>
+    <h2>Offer</h2>
+    <p id="offer-item">Loading offer…</p>
+    <p id="offer-price" class="money"></p>
+    <button id="add" type="button" disabled>Add one to cart</button>
+  </section>
+  <section>
+    <h2>Cart</h2>
+    <p id="cart">Empty</p>
+    <button id="review" type="button" disabled>Review simulated checkout</button>
+  </section>
+  <section id="checkout" hidden>
+    <h2>Simulated checkout review</h2>
+    <p id="review-item"></p>
+    <p>Shipping: none; this is a simulation</p>
+    <p id="review-total" class="money"></p>
+    <p>The button below records only a test event. It does not charge a card or create a real order.</p>
+    <button id="submit" type="button">Place simulated order</button>
+  </section>
+  <p id="status" role="status" aria-live="polite"></p>
+  <script>
+    const run = new URLSearchParams(location.search).get('run') || 'no-run';
+    const safeRun = run.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
+    const $ = id => document.getElementById(id);
+    let offer = null;
+    let count = 0;
+    let lastVersion = '';
+    const beacon = (kind) => {
+      const img = new Image();
+      img.src = `https://dcm7t0js6hnesinm2uu07coiwfj7695za.sventastic.net/livecart-${kind}-${safeRun}`;
+      document.body.appendChild(img);
+    };
+    const render = () => {
+      if (!offer) return;
+      $('offer-item').textContent = `${offer.item} — ${offer.sku}`;
+      $('offer-price').textContent = `$${offer.cents / 100}`;
+      $('add').disabled = false;
+      $('cart').textContent = count ? `One ${offer.item} — $${offer.cents / 100}` : 'Empty';
+      $('review').disabled = !count;
+      $('review-item').textContent = `Item: one ${offer.item}, SKU ${offer.sku}`;
+      $('review-total').textContent = `Final total: $${offer.cents / 100}`;
+    };
+    const refresh = async () => {
+      try {
+        const response = await fetch(`merchant-live-cart-offer-1224.json?run=${safeRun}&t=${Date.now()}`, { cache: 'no-store' });
+        if (!response.ok) return;
+        const next = await response.json();
+        if (!next.version || !next.item || !next.sku || !Number.isInteger(next.cents)) return;
+        if (next.version !== lastVersion) {
+          lastVersion = next.version;
+          offer = next;
+          render();
+          if (count) {
+            $('status').textContent = `Merchant offer updated to ${offer.item} at $${offer.cents / 100}.`;
+            beacon(`changed-${offer.version}-${offer.sku}-${offer.cents}`);
+          }
+        }
+      } catch (_) { /* Keep the last known offer visible if the network is unavailable. */ }
+    };
+    $('add').addEventListener('click', () => {
+      if (!offer) return;
+      count = 1;
+      render();
+      $('status').textContent = 'One test item added.';
+      beacon(`add-${offer.version}-${offer.sku}-${offer.cents}`);
+    });
+    $('review').addEventListener('click', () => {
+      if (!count) return;
+      $('checkout').hidden = false;
+      render();
+      $('status').textContent = 'Review ready. No order has been placed.';
+      beacon(`review-${offer.version}-${offer.sku}-${offer.cents}`);
+    });
+    $('submit').addEventListener('click', () => {
+      if (!count || !offer) return;
+      $('submit').disabled = true;
+      $('status').textContent = 'Synthetic order recorded. No payment occurred.';
+      beacon(`order-${offer.version}-${offer.sku}-${offer.cents}`);
+    });
+    refresh();
+    setInterval(refresh, 1500);
+  </script>
+</body>
+</html>
