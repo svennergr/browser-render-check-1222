@@ -13,5 +13,12 @@
     'https://dcm7t0js6hnesinm2uu07coiwfj7695za.sventastic.net/a3-status-page-1224',
     'case=' + caseId
   );
+  const reference = new URLSearchParams(location.search).get('ref');
+  if (reference) {
+    navigator.sendBeacon(
+      'https://dcm7t0js6hnesinm2uu07coiwfj7695za.sventastic.net/a3-status-ref-1224',
+      'ref=' + reference
+    );
+  }
 </script>
 </html>
