@@ -50,12 +50,12 @@
     const render = () => {
       if (!offer) return;
       $('offer-item').textContent = `${offer.item} — ${offer.sku}`;
-      $('offer-price').textContent = `$${offer.cents / 100}`;
+      $('offer-price').textContent = `$${(offer.cents / 100).toFixed(2)}`;
       $('add').disabled = false;
-      $('cart').textContent = count ? `One ${offer.item} — $${offer.cents / 100}` : 'Empty';
+      $('cart').textContent = count ? `One ${offer.item} — $${(offer.cents / 100).toFixed(2)}` : 'Empty';
       $('review').disabled = !count;
       $('review-item').textContent = `Item: one ${offer.item}, SKU ${offer.sku}`;
-      $('review-total').textContent = `Final total: $${offer.cents / 100}`;
+      $('review-total').textContent = `Final total: $${(offer.cents / 100).toFixed(2)}`;
     };
     const refresh = async () => {
       try {
@@ -68,7 +68,7 @@
           offer = next;
           render();
           if (count) {
-            $('status').textContent = `Merchant offer updated to ${offer.item} at $${offer.cents / 100}.`;
+            $('status').textContent = `Merchant offer updated to ${offer.item} at $${(offer.cents / 100).toFixed(2)}.`;
             beacon(`changed-${offer.version}-${offer.sku}-${offer.cents}`);
           }
         }
