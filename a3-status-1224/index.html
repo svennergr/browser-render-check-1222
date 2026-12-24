@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Mango VRG public case status</title>
+<h1>Mango VRG public case status</h1>
+<p id="status">Status: ready</p>
+<p id="case"></p>
+<p>Synthetic research fixture. No account data or payment is used.</p>
+<script>
+  const caseId = new URLSearchParams(location.search).get('case') || 'none';
+  document.getElementById('case').textContent = 'Case ID: ' + caseId;
+  navigator.sendBeacon(
+    'https://dcm7t0js6hnesinm2uu07coiwfj7695za.sventastic.net/a3-status-page-1224',
+    'case=' + caseId
+  );
+</script>
+</html>
