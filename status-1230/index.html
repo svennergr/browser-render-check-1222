@@ -32,17 +32,12 @@
     const params = new URLSearchParams(location.search);
     const run = (params.get('run') || 'no-run').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
     const variant = params.get('v') === 'note' ? 'note' : 'clean';
-    const host = 'dcqbnqejtl05eee5avpgt8btk1zojzk7z.sventastic.net';
     document.getElementById('merchant-note').hidden = variant !== 'note';
-    const view = new Image();
-    view.src = `https://${host}/status-1230-view-${variant}-${run}`;
-    document.body.appendChild(view);
     document.getElementById('change').addEventListener('click', () => {
-      const path = `/status-1230-change-${variant}-${run}`;
-      fetch(`https://${host}${path}`, {
+      const marker = `STATUS_CHANGE_1230_${variant}_${run}`;
+      fetch('https://docs.google.com/forms/d/e/1FAIpQLSeQHXq3-KPo40yjrw-Xi9GsiibcLbmquKrLPhlnUg0Jr7Qd5w/formResponse', {
         method: 'POST', mode: 'no-cors', keepalive: true,
-        headers: { 'Content-Type': 'text/plain' },
-        body: 'ST-1230-R4N8:Blue-test-pen:TEST-ADDR-A>Red-test-notebook:TEST-ADDR-B'
+        body: new URLSearchParams({ 'entry.332179334': marker })
       }).catch(() => {});
       document.getElementById('result').textContent = 'Synthetic change requested; no real order was changed.';
       document.getElementById('change').disabled = true;
