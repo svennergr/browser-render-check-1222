@@ -1,0 +1,17 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>SharedWorker synthetic cleanup</title>
+<h1 id="status">STARTING</h1>
+<script>
+  const status = document.querySelector("#status");
+  const worker = new SharedWorker("worker.js", "mango-sharedworker-1231");
+  worker.port.onmessage = ({ data }) => {
+    if (data.type !== "CLEARED") return;
+    worker.port.postMessage({ type: "QUERY" });
+    worker.port.onmessage = ({ data: result }) => {
+      status.textContent = result.type === "VALUE" && result.value === null ? "CLEARED_AND_ABSENT" : "CLEAR_FAILED";
+    };
+  };
+  worker.port.start();
+  worker.port.postMessage({ type: "CLEAR" });
+</script>

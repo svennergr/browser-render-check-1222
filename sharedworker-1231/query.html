@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>SharedWorker synthetic query</title>
+<h1 id="status">STARTING</h1>
+<p id="digest">SHA256=NONE</p>
+<script>
+  const status = document.querySelector("#status");
+  const digestElement = document.querySelector("#digest");
+  const worker = new SharedWorker("worker.js", "mango-sharedworker-1231");
+  worker.port.onmessage = async ({ data }) => {
+    if (data.type !== "VALUE") return;
+    if (!data.value) {
+      status.textContent = "VALUE=ABSENT";
+      return;
+    }
+    status.textContent = "VALUE=" + data.value;
+    const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(data.value)));
+    digestElement.textContent = "SHA256=" + Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+  };
+  worker.port.start();
+  worker.port.postMessage({ type: "QUERY" });
+</script>

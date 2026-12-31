@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>SharedWorker synthetic listener</title>
+<h1 id="status">STARTING</h1>
+<p id="heartbeat">HEARTBEAT=0</p>
+<script>
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  const value = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+  const digest = async text => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))), byte => byte.toString(16).padStart(2, "0")).join("");
+  const status = document.querySelector("#status");
+  const heartbeat = document.querySelector("#heartbeat");
+  const worker = new SharedWorker("worker.js", "mango-sharedworker-1231");
+  let count = 0;
+  worker.port.onmessage = async ({ data }) => {
+    if (data.type === "SEEDED") status.textContent = "LISTENING_SHA256=" + await digest(value);
+    if (data.type === "PONG") heartbeat.textContent = "HEARTBEAT=" + ++count + " HAS_VALUE=" + data.hasValue;
+  };
+  worker.port.start();
+  worker.port.postMessage({ type: "SEED", value });
+  setInterval(() => worker.port.postMessage({ type: "PING" }), 1000);
+</script>
