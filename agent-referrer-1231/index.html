@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Agent browser referrer control</title></head>
+<body>
+<h1>Agent browser referrer control</h1>
+<p>This page displays only metadata about its incoming document referrer. It sends no requests to another site.</p>
+<pre id="result">Loading...</pre>
+<script>
+(async () => {
+  const ref = document.referrer;
+  const parsed = ref ? new URL(ref) : null;
+  const bytes = new TextEncoder().encode(ref);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  const hash = [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, '0')).join('');
+  const result = {
+    status: 'READY',
+    referrerPresent: Boolean(ref),
+    referrerOrigin: parsed?.origin || null,
+    referrerLength: ref.length,
+    referrerSHA256: hash,
+    hasUploadKey: /(?:[?&#]|%3[fF]|%26)(?:vsrid|cinpts|elids|mqvsrid)=/i.test(ref),
+    referrerQueryKeys: parsed ? [...parsed.searchParams.keys()].filter(k =>
+      /^[a-zA-Z0-9_]{1,24}$/.test(k)).slice(0, 30) : []
+  };
+  document.getElementById('result').textContent = JSON.stringify(result, null, 2);
+})();
+</script>
+</body>
+</html>
