@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Mango synthetic Web Locks control</title>
+<style>body{font:18px system-ui;max-width:48rem;margin:3rem auto}pre{white-space:pre-wrap}</style>
+<h1>Synthetic Web Locks control</h1>
+<pre id="result">STARTING</pre>
+<script>
+(() => {
+  const result = document.getElementById('result');
+  const mode = new URLSearchParams(location.search).get('mode');
+  const prefix = 'MANGO_WL_20270101_';
+  const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  const digest = async value => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))));
+  const show = lines => { result.textContent = lines.join('\n'); };
+
+  if (!navigator.locks) { show(['STATUS=UNAVAILABLE']); return; }
+  if (mode === 'listen') {
+    // The random lock name is made inside this page and never appears in its URL or display.
+    const name = prefix + hex(crypto.getRandomValues(new Uint8Array(16)));
+    let release;
+    let heartbeat = 0;
+    const expiry = setTimeout(() => release?.(), 15 * 60 * 1000);
+    window.addEventListener('pagehide', () => release?.(), {once: true});
+    navigator.locks.request(name, {mode: 'exclusive'}, async () => {
+      const sha = await digest(name);
+      const timer = setInterval(() => show(['STATUS=HELD', 'SHA256=' + sha, 'HEARTBEAT=' + (++heartbeat)]), 1000);
+      show(['STATUS=HELD', 'SHA256=' + sha, 'HEARTBEAT=' + heartbeat]);
+      await new Promise(resolve => { release = resolve; });
+      clearInterval(timer);
+      clearTimeout(expiry);
+      show(['STATUS=RELEASED', 'SHA256=' + sha]);
+    }).catch(() => show(['STATUS=ERROR']));
+  } else if (mode === 'query') {
+    navigator.locks.query().then(async state => {
+      const names = state.held.map(x => x.name).filter(x => x.startsWith(prefix));
+      if (names.length !== 1) { show(['STATUS=QUERY', 'COUNT=' + names.length, 'VALUE=' + (names.length ? 'MULTIPLE' : 'ABSENT'), 'SHA256=NONE']); return; }
+      show(['STATUS=QUERY', 'COUNT=1', 'VALUE=' + names[0].slice(prefix.length), 'SHA256=' + await digest(names[0])]);
+    }).catch(() => show(['STATUS=ERROR']));
+  } else {
+    show(['STATUS=READY', 'MODES=listen,query']);
+  }
+})();
+</script>
+</html>
